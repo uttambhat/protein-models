@@ -1,4 +1,15 @@
 def main():
+    """Run the package entrypoint message.
+
+    Parameters
+    ----------
+    None
+
+    Returns
+    -------
+    None
+        This function prints a short startup message.
+    """
     print("Hello from protein-models!")
 
 

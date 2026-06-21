@@ -22,6 +22,18 @@ class PairFeatures:
 
 
 def _to_feature_matrix(records: Iterable[PairFeatures]) -> np.ndarray:
+	"""Convert interaction feature records into a numeric matrix.
+
+	Parameters
+	----------
+	records : Iterable[PairFeatures]
+		Input pair feature records.
+
+	Returns
+	-------
+	numpy.ndarray
+		Array of shape (n_samples, 4) with floating-point features.
+	"""
 	rows = [
 		[
 			float(r.protein_a_length),
@@ -40,6 +52,18 @@ class InteractionClassifier:
 	"""Predicts if two proteins interact (0 or 1)."""
 
 	def __init__(self, random_state: int = 0) -> None:
+		"""Initialize the interaction classifier.
+
+		Parameters
+		----------
+		random_state : int, default=0
+			Random seed used by the underlying logistic model.
+
+		Returns
+		-------
+		None
+			Constructs the model pipeline.
+		"""
 		# ponytail: linear classifier keeps this baseline debuggable.
 		# Ceiling: cannot model complex nonlinear sequence interactions.
 		# Upgrade path: nonlinear model on learned sequence representations.
@@ -49,6 +73,20 @@ class InteractionClassifier:
 		)
 
 	def fit(self, records: Iterable[PairFeatures], labels: Iterable[int]) -> "InteractionClassifier":
+		"""Fit the classifier on pair features and binary labels.
+
+		Parameters
+		----------
+		records : Iterable[PairFeatures]
+			Training pair feature records.
+		labels : Iterable[int]
+			Binary interaction labels in {0, 1}.
+
+		Returns
+		-------
+		InteractionClassifier
+			The fitted estimator instance.
+		"""
 		x = _to_feature_matrix(records)
 		y = np.asarray(list(labels), dtype=int)
 		if y.size == 0:
@@ -62,16 +100,50 @@ class InteractionClassifier:
 		return self
 
 	def predict(self, records: Iterable[PairFeatures]) -> np.ndarray:
+		"""Predict binary interaction labels for input pairs.
+
+		Parameters
+		----------
+		records : Iterable[PairFeatures]
+			Pair feature records to classify.
+
+		Returns
+		-------
+		numpy.ndarray
+			Predicted class labels with shape (n_samples,).
+		"""
 		x = _to_feature_matrix(records)
 		return self._model.predict(x)
 
 	def predict_proba(self, records: Iterable[PairFeatures]) -> np.ndarray:
+		"""Predict interaction probability for the positive class.
+
+		Parameters
+		----------
+		records : Iterable[PairFeatures]
+			Pair feature records to score.
+
+		Returns
+		-------
+		numpy.ndarray
+			Positive-class probabilities with shape (n_samples,).
+		"""
 		x = _to_feature_matrix(records)
 		return self._model.predict_proba(x)[:, 1]
 
 
 def self_check() -> None:
-	"""Minimal runnable check for classifier training and inference."""
+	"""Run a minimal assertion-based sanity check for the classifier.
+
+	Parameters
+	----------
+	None
+
+	Returns
+	-------
+	None
+		Raises ``AssertionError`` if classifier behavior regresses.
+	"""
 
 	train_records = [
 		PairFeatures(80, 85, 0.05, 0.70),

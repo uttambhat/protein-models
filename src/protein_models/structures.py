@@ -22,6 +22,18 @@ class StructureFeatures:
 
 
 def _to_feature_matrix(records: Iterable[StructureFeatures]) -> np.ndarray:
+	"""Convert structure feature records into a numeric matrix.
+
+	Parameters
+	----------
+	records : Iterable[StructureFeatures]
+		Input feature records.
+
+	Returns
+	-------
+	numpy.ndarray
+		Array of shape (n_samples, 4) with floating-point features.
+	"""
 	rows = [
 		[
 			float(r.length),
@@ -40,6 +52,18 @@ class StructureRegressor:
 	"""Predicts a toy continuous structure score from basic features."""
 
 	def __init__(self, random_state: int = 0) -> None:
+		"""Initialize the structure regressor.
+
+		Parameters
+		----------
+		random_state : int, default=0
+			Random seed used by the underlying model.
+
+		Returns
+		-------
+		None
+			Constructs the model pipeline.
+		"""
 		# ponytail: tree model on handcrafted features is intentionally simple.
 		# Ceiling: weak biological fidelity. Upgrade path: replace with learned
 		# sequence embeddings and a sequence model.
@@ -53,6 +77,20 @@ class StructureRegressor:
 		)
 
 	def fit(self, records: Iterable[StructureFeatures], targets: Iterable[float]) -> "StructureRegressor":
+		"""Fit the regressor on handcrafted structure features.
+
+		Parameters
+		----------
+		records : Iterable[StructureFeatures]
+			Training feature records.
+		targets : Iterable[float]
+			Continuous target values, one per input record.
+
+		Returns
+		-------
+		StructureRegressor
+			The fitted estimator instance.
+		"""
 		x = _to_feature_matrix(records)
 		y = np.asarray(list(targets), dtype=float)
 		if y.size == 0:
@@ -63,12 +101,34 @@ class StructureRegressor:
 		return self
 
 	def predict(self, records: Iterable[StructureFeatures]) -> np.ndarray:
+		"""Predict structure scores for input feature records.
+
+		Parameters
+		----------
+		records : Iterable[StructureFeatures]
+			Feature records to score.
+
+		Returns
+		-------
+		numpy.ndarray
+			Predicted continuous scores with shape (n_samples,).
+		"""
 		x = _to_feature_matrix(records)
 		return self._model.predict(x)
 
 
 def self_check() -> None:
-	"""Minimal runnable check for non-trivial model wiring."""
+	"""Run a minimal assertion-based sanity check for the module.
+
+	Parameters
+	----------
+	None
+
+	Returns
+	-------
+	None
+		Raises ``AssertionError`` if model wiring regresses.
+	"""
 
 	train_records = [
 		StructureFeatures(50, 0.30, 0.05, -0.2),
