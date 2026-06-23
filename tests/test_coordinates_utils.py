@@ -5,7 +5,11 @@ from pathlib import Path
 # Add src to path
 sys.path.insert(0, str(Path(__file__).parent.parent / "src"))
 
-from protein_models.coordinates_utils import calculate_angles_from_coordinates
+from protein_models.coordinates_utils import (
+    calculate_angles_from_coordinates,
+    calculate_lengths_from_coordinates,
+    calculate_3d_angles_from_coordinates,
+)
 
 
 def test_n3_zero_degrees():
@@ -42,6 +46,30 @@ def test_edge_case_empty():
     coords = np.array([[0, 0, 0], [1, 0, 0]], dtype=float)
     angles = calculate_angles_from_coordinates(coords)
     assert len(angles) == 0
+
+
+def test_lengths_basic():
+    """Three atoms should give 2 bond lengths."""
+    coords = np.array([[0, 0, 0], [1, 0, 0], [1, 1, 0]], dtype=float)
+    lengths = calculate_lengths_from_coordinates(coords)
+    assert len(lengths) == 2
+    assert np.isclose(lengths[0], 1.0)  # Distance from (0,0,0) to (1,0,0)
+    assert np.isclose(lengths[1], 1.0)  # Distance from (1,0,0) to (1,1,0)
+
+
+def test_3d_angles_shape():
+    """N atoms should give (N-2, 3) output."""
+    coords = np.array([[0, 0, 0], [1, 0, 0], [1, 1, 0], [1, 1, 1]], dtype=float)
+    angles_3d = calculate_3d_angles_from_coordinates(coords)
+    assert angles_3d.shape == (2, 3)  # 4 atoms -> 2 rows of 3 angles each
+
+
+def test_3d_angles_bond_angle():
+    """First column should match bond angles."""
+    coords = np.array([[1, 0, 0], [0, 0, 0], [0, 1, 0]], dtype=float)
+    angles_3d = calculate_3d_angles_from_coordinates(coords)
+    bond_angle_expected = np.pi / 2  # 90 degrees
+    assert np.isclose(angles_3d[0, 0], bond_angle_expected, atol=1e-10)
 
 
 if __name__ == "__main__":
